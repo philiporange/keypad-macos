@@ -1,0 +1,23 @@
+{
+  "name": "keypad_macos",
+  "short_description": "Native Swift macOS menu-bar app that maps keys and rotary knobs of USB or Bluetooth macro keypads to configurable system actions.",
+  "long_description": "Keypad is a macOS menu-bar app and command-line binary written in Swift. It listens through IOHIDManager to a custom macro keypad (a rows x columns key grid plus rotary knobs) connected over USB or Bluetooth, decodes the raw HID input reports with either a private vendor protocol or a standard keyboard protocol (F13 and up), and runs the actions bound in a TOML configuration file. Actions include key chords, media keys, opening apps, scripts, shell commands, AeroSpace window-manager commands, URLs, typed text, AppleScript, macOS Shortcuts, system commands, absolute volume, notifications and multi-step sequences. A SwiftUI configuration window edits bindings, shows live key feedback, supports a test mode that suspends actions, and imports or exports the config. The same binary has subcommands to validate the config, list HID devices and dump raw reports for mapping a new pad.",
+  "keywords": ["macos", "swift", "swiftui", "menu-bar", "macro-keypad", "hid", "iokit", "usb", "bluetooth", "rotary-knob", "automation", "toml", "aerospace", "cli-tool", "launch-at-login"],
+  "primary_language": "swift",
+  "languages": ["swift", "bash", "python"],
+  "frameworks": ["SwiftUI", "AppKit", "IOKit", "TOMLKit", "ServiceManagement", "CoreGraphics"],
+  "modules": [
+    {"name": "CLI", "path": "Sources/Keypad/CLI.swift", "description": "Program entry point that parses the subcommands run, configure, check-config, list-devices and learn and dispatches events to actions in headless mode."},
+    {"name": "AppMain", "path": "Sources/Keypad/AppMain.swift", "description": "AppKit shell providing the menu-bar status item, config reload, HID listeners and the standalone configuration window mode."},
+    {"name": "Config", "path": "Sources/Keypad/Config.swift", "description": "Defines the configuration models and loads and validates the TOML file into devices, layout, bindings and app settings."},
+    {"name": "TOMLWrite", "path": "Sources/Keypad/TOMLWrite.swift", "description": "Serializes the editor's configuration back to TOML text for saving and export."},
+    {"name": "HIDListener", "path": "Sources/Keypad/HIDListener.swift", "description": "Uses IOHIDManager to match configured devices, deliver decoded input reports, list all HID devices and capture raw reports for learn mode."},
+    {"name": "Events", "path": "Sources/Keypad/Events.swift", "description": "Decodes raw HID reports from the vendor and keyboard protocols into key and knob events."},
+    {"name": "Actions", "path": "Sources/Keypad/Actions.swift", "description": "Executes bound actions such as key chords, media keys, processes, AppleScript, system commands and sequences."},
+    {"name": "EventMonitor", "path": "Sources/Keypad/EventMonitor.swift", "description": "Records decoded events for the config window's live highlight and syncs the suspend-actions test mode across processes."},
+    {"name": "ConfigWindow", "path": "Sources/Keypad/ConfigWindow.swift", "description": "SwiftUI configuration editor with General, Keys and Knobs tabs, import, export, revert and save."},
+    {"name": "LoginItem", "path": "Sources/Keypad/LoginItem.swift", "description": "Enables and disables launch at login through SMAppService when running from an app bundle."},
+    {"name": "build_app", "path": "scripts/build_app.sh", "description": "Builds the release binary and assembles, signs and installs Keypad.app into /Applications."},
+    {"name": "make_statusbar_icon", "path": "scripts/make_statusbar_icon.py", "description": "Generates the monochrome 3x3 menu-bar template icon with Pillow."}
+  ]
+}
