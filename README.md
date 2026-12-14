@@ -15,24 +15,8 @@ A lightweight macOS menu-bar app (native Swift) for mapping custom USB and Bluet
 
 ## Install
 
-### Prebuilt app
-
-A built and signed copy of the app ships in [`dist/`](dist/). Unzip it and
-move `Keypad.app` to `/Applications`:
-
-```bash
-ditto -x -k dist/Keypad-2.0.zip /Applications
-open -a Keypad
-```
-
-The bundle is signed with an Apple Development certificate (not notarized),
-so on another Mac Gatekeeper will block the first launch — right-click the
-app and choose **Open** to bypass it once.
-
-### Build from source
-
-Requires Xcode command-line tools (Swift 6). Build the binary, assemble the
-signed app bundle, and install it to `/Applications`:
+Requires macOS 14 or later and Xcode command-line tools (Swift 5.9+). Build the
+release binary, assemble the signed app bundle, and install it to `/Applications`:
 
 ```bash
 ./scripts/build_app.sh
@@ -40,8 +24,9 @@ open -a Keypad
 ```
 
 The script signs with an Apple Development identity (override with
-`KEYPAD_SIGN_IDENTITY`) so that TCC permission grants survive rebuilds;
-ad-hoc signing would pin them to a single build's cdhash.
+`KEYPAD_SIGN_IDENTITY`) so that TCC permission grants survive rebuilds; if that
+identity is unavailable it falls back to ad-hoc signing, which pins permissions
+to a single build's cdhash.
 
 Run tests with `swift test`.
 
@@ -138,4 +123,12 @@ across rebuilds thanks to the stable code-signing identity):
 System commands `show_desktop` and `toggle_dark_mode` additionally use
 System Events (AppleScript) and prompt for Automation on first use.
 `display_sleep` and `system_sleep` run via a one-shot launchd agent —
-`pmset` fails with error 1006 when called from a daemon child; see NOTES.md.
+`pmset` fails with error 1006 when called from a daemon child; see `NOTES.md`.
+
+## Project Structure
+
+- `Sources/Keypad/` — Swift executable: `CLI.swift` (entry point and subcommands), `AppMain.swift` (menu-bar shell and standalone config mode), `HIDListener.swift` (IOHIDManager listener and `learn` mode), `Events.swift` (`vendor` and `keyboard` report decoders), `Actions.swift` (action executor), `Config.swift` / `TOMLWrite.swift` (TOML parsing, validation, and serialization), `ConfigWindow.swift` (SwiftUI editor), `EventMonitor.swift` (live input highlight and test-mode sync), `LoginItem.swift` (`SMAppService` integration).
+- `Tests/KeypadTests/` — Unit tests for config validation/serialization and HID report decoding.
+- `scripts/` — `build_app.sh` (release build and `.app` bundle assembly) and `make_statusbar_icon.py` (regenerates `assets/statusbar.png`).
+- `keypad.example.toml` — Complete sample configuration.
+- `USAGE.md` — Full CLI, configuration schema, action reference, and troubleshooting guide.
